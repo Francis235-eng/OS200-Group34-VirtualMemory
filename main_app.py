@@ -63,3 +63,14 @@ with tab2:
     st.dataframe(grid_df, use_container_width=True)
 
     
+    def highlight_status(val):
+        if val == "Fault":
+            return "background-color: #ffcccc; color: #900; font-weight: bold;"
+        elif val == "Hit":
+            return "background-color: #ccffcc; color: #060; font-weight: bold;"
+        return ""
+
+    st.dataframe(grid_df.style.map(highlight_status), use_container_width=True)
+
+
+
