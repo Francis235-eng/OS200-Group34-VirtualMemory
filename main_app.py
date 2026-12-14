@@ -34,3 +34,32 @@ max_frames_range = st.sidebar.slider(
 st.info(f"**Loaded:** {workload['name']} — {workload['description']}")
 
 all_results = run_all_algorithms(workload["reference_string"], num_frames)
+
+# --- TABS FOR INDIVIDUAL MODULES ---
+tab1, tab2, tab3 = st.tabs(
+    [
+        "Module 1: Paging & TLB",
+        "Module 2: Step-by-Step Replacement",
+        "Module 3: Belady's Anomaly & Curves",
+    ]
+)
+
+# === TAB 2: MODULE 2 ===
+with tab2:
+    st.markdown("### Step-by-Step Frame Table")
+    selected_algo = st.selectbox("Select Algorithm to Inspect:", ["FIFO", "LRU", "Optimal", "Clock"])
+    algo_steps = all_results[selected_algo]["steps"]
+
+    # Build a visual grid: rows = frames + status, columns = time steps
+    grid_data = {}
+    for s in algo_steps:
+        col_label = f"T{s['step']} (P:{s['page']})"
+        col_values = [f"Frame {f}" if f is not None else "-" for f in s["frames"]]
+        col_values.append(s["status"])
+        grid_data[col_label] = col_values
+
+    row_labels = [f"Slot {i+1}" for i in range(num_frames)] + ["Result"]
+    grid_df = pd.DataFrame(grid_data, index=row_labels)
+    st.dataframe(grid_df, use_container_width=True)
+
+    
