@@ -108,3 +108,23 @@ with tab3:
     else:
         st.success("✅ No Belady's Anomaly detected in this frame range for FIFO.")
 
+
+
+    curve_df = pd.DataFrame(belady_res["curve_data"])
+
+    fig, ax = plt.subplots(figsize=(8, 4))
+    for algo in ["FIFO", "LRU", "Optimal", "Clock"]:
+        ax.plot(curve_df["Frames"], curve_df[algo], marker="o", linewidth=2, label=algo)
+
+    ax.set_title("Page Faults vs. Physical Frame Count")
+    ax.set_xlabel("Number of Physical Frames")
+    ax.set_ylabel("Total Page Faults")
+    ax.set_xticks(curve_df["Frames"])
+    ax.grid(True, linestyle="--", alpha=0.6)
+    ax.legend()
+    st.pyplot(fig)
+    plt.close(fig)
+
+    st.dataframe(curve_df, width="stretch", hide_index=True)
+
+
