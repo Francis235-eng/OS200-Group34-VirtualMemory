@@ -35,6 +35,24 @@ st.info(f"**Loaded:** {workload['name']} — {workload['description']}")
 
 all_results = run_all_algorithms(workload["reference_string"], num_frames)
 
+st.subheader("📊 Algorithm Comparison Table (Page Replacement)")
+comparison_rows = []
+for algo_name, res in all_results.items():
+    comparison_rows.append(
+        {
+            "Algorithm": algo_name,
+            "Frames": num_frames,
+            "Total References": len(workload["reference_string"]),
+            "Page Faults": res["faults"],
+            "Page Hits": res["hits"],
+            "Fault Rate (%)": res["fault_rate"],
+            "Hit Rate (%)": res["hit_rate"],
+        }
+    )
+
+comp_df = pd.DataFrame(comparison_rows)
+st.dataframe(comp_df, width="stretch", hide_index=True)
+
 # --- TABS FOR INDIVIDUAL MODULES ---
 tab1, tab2, tab3 = st.tabs(
     [
