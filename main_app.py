@@ -6,6 +6,7 @@ import matplotlib.pyplot as plt
 
 from utils.file_loader import load_workload
 from modules.module2_replacement import run_all_algorithms
+from modules.module1_tlb import simulate_tlb_translation
 
 st.set_page_config(page_title="OS Virtual Memory Simulator", layout="wide")
 st.title("🖥️ Operating Systems: Virtual Memory Simulator")
@@ -43,6 +44,31 @@ tab1, tab2, tab3 = st.tabs(
         "Module 3: Belady's Anomaly & Curves",
     ]
 )
+
+# === TAB 1: MODULE 1 ===
+with tab1:
+    st.markdown("### Paging Address Translation with TLB")
+    tlb_res = simulate_tlb_translation(
+        logical_addresses=workload["logical_addresses"],
+        page_size=workload["page_size"],
+        page_table=workload["page_table"],
+        tlb_size=tlb_size,
+        tlb_access_ns=workload["tlb_access_ns"],
+        memory_access_ns=workload["memory_access_ns"],
+    )
+
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("TLB Hits", tlb_res["tlb_hits"])
+    c2.metric("TLB Misses", tlb_res["tlb_misses"])
+    c3.metric("TLB Hit Ratio", f"{tlb_res['tlb_hit_ratio']}%")
+    c4.metric("Effective Access Time", f"{tlb_res['emat_ns']} ns")
+
+    steps_df = pd.DataFrame(tlb_res["steps"])
+    steps_df["TLB Snapshot"] = steps_df["TLB Snapshot"].astype(str)
+    st.dataframe(steps_df, use_container_width=True, hide_index=True)
+
+    st.markdown("#### Access time per step (110 ns = TLB hit, 210 ns = TLB miss)")
+    st.bar_chart(pd.to_numeric(steps_df.set_index("Step")["Access Time (ns)"], errors="coerce"))
 
 # === TAB 2: MODULE 2 ===
 with tab2:
