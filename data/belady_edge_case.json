@@ -1,0 +1,23 @@
+{
+  "name": "Belady's Anomaly Sequence (Tricky Edge Case)",
+  "description": "Classic sequence where increasing frames from 3 to 4 causes FIFO faults to jump from 9 to 10.",
+  "page_size": 1024,
+  "tlb_size": 2,
+  "tlb_access_ns": 15,
+  "memory_access_ns": 120,
+  "num_frames": 3,
+  "max_frames_range": 6,
+  "page_table": {
+    "1": 4,
+    "2": 7,
+    "3": 2,
+    "4": 9,
+    "5": 1
+  },
+  "logical_addresses": [
+    1024, 2048, 3072, 4096, 1050, 2100, 5120, 1080, 2150, 3100, 4150, 5200
+  ],
+  "reference_string": [
+    1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5
+  ]
+}
