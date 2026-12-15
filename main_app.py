@@ -6,7 +6,6 @@ import matplotlib.pyplot as plt
 
 from utils.file_loader import load_workload
 from modules.module2_replacement import run_all_algorithms
-from modules.module3_belady import analyze_faults_vs_frames
 
 st.set_page_config(page_title="OS Virtual Memory Simulator", layout="wide")
 st.title("🖥️ Operating Systems: Virtual Memory Simulator")
@@ -35,24 +34,6 @@ max_frames_range = st.sidebar.slider(
 st.info(f"**Loaded:** {workload['name']} — {workload['description']}")
 
 all_results = run_all_algorithms(workload["reference_string"], num_frames)
-
-st.subheader("📊 Algorithm Comparison Table (Page Replacement)")
-comparison_rows = []
-for algo_name, res in all_results.items():
-    comparison_rows.append(
-        {
-            "Algorithm": algo_name,
-            "Frames": num_frames,
-            "Total References": len(workload["reference_string"]),
-            "Page Faults": res["faults"],
-            "Page Hits": res["hits"],
-            "Fault Rate (%)": res["fault_rate"],
-            "Hit Rate (%)": res["hit_rate"],
-        }
-    )
-
-comp_df = pd.DataFrame(comparison_rows)
-st.dataframe(comp_df, width="stretch", hide_index=True)
 
 # --- TABS FOR INDIVIDUAL MODULES ---
 tab1, tab2, tab3 = st.tabs(
@@ -91,40 +72,5 @@ with tab2:
 
     st.dataframe(grid_df.style.map(highlight_status), use_container_width=True)
 
-# === TAB 3: MODULE 3 ===
-with tab3:
-    st.markdown("### Page Faults vs. Number of Frames (Belady's Anomaly Detector)")
-    belady_res = analyze_faults_vs_frames(
-        workload["reference_string"], min_frames=1, max_frames=max_frames_range
-    )
-
-    if belady_res["belady_detected"]:
-        for a in belady_res["anomalies"]:
-            st.error(
-                f"🚨 **Belady's Anomaly Detected!** Under FIFO, increasing frames from "
-                f"**{a['from_frames']}** to **{a['to_frames']}** increased page faults from "
-                f"**{a['from_faults']}** to **{a['to_faults']}** (+{a['increase']} faults)."
-            )
-    else:
-        st.success("✅ No Belady's Anomaly detected in this frame range for FIFO.")
-
-
-
-    curve_df = pd.DataFrame(belady_res["curve_data"])
-
-    fig, ax = plt.subplots(figsize=(8, 4))
-    for algo in ["FIFO", "LRU", "Optimal", "Clock"]:
-        ax.plot(curve_df["Frames"], curve_df[algo], marker="o", linewidth=2, label=algo)
-
-    ax.set_title("Page Faults vs. Physical Frame Count")
-    ax.set_xlabel("Number of Physical Frames")
-    ax.set_ylabel("Total Page Faults")
-    ax.set_xticks(curve_df["Frames"])
-    ax.grid(True, linestyle="--", alpha=0.6)
-    ax.legend()
-    st.pyplot(fig)
-    plt.close(fig)
-
-    st.dataframe(curve_df, width="stretch", hide_index=True)
 
 
