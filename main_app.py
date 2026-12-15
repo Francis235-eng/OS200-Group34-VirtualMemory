@@ -6,6 +6,7 @@ import matplotlib.pyplot as plt
 
 from utils.file_loader import load_workload
 from modules.module2_replacement import run_all_algorithms
+from modules.module3_belady import analyze_faults_vs_frames
 
 st.set_page_config(page_title="OS Virtual Memory Simulator", layout="wide")
 st.title("🖥️ Operating Systems: Virtual Memory Simulator")
@@ -90,5 +91,20 @@ with tab2:
 
     st.dataframe(grid_df.style.map(highlight_status), use_container_width=True)
 
+# === TAB 3: MODULE 3 ===
+with tab3:
+    st.markdown("### Page Faults vs. Number of Frames (Belady's Anomaly Detector)")
+    belady_res = analyze_faults_vs_frames(
+        workload["reference_string"], min_frames=1, max_frames=max_frames_range
+    )
 
+    if belady_res["belady_detected"]:
+        for a in belady_res["anomalies"]:
+            st.error(
+                f"🚨 **Belady's Anomaly Detected!** Under FIFO, increasing frames from "
+                f"**{a['from_frames']}** to **{a['to_frames']}** increased page faults from "
+                f"**{a['from_faults']}** to **{a['to_faults']}** (+{a['increase']} faults)."
+            )
+    else:
+        st.success("✅ No Belady's Anomaly detected in this frame range for FIFO.")
 
