@@ -5,8 +5,8 @@ An interactive Python & Streamlit simulator demonstrating virtual memory managem
 ## Setup & Installation
 1. Clone the repository:
    ```bash
-   git clone https://github.com/Francis235-eng/OS200-GroupNN-VirtualMemory.git
-   cd OS200-GroupNN-VirtualMemory
+   git clone https://github.com/Francis235-eng/OS200-Group34-VirtualMemory.git
+   cd OS200-Group34-VirtualMemory
    ```
 2. Create a virtual environment and install dependencies:
    ```bash
